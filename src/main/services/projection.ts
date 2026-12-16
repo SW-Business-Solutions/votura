@@ -193,7 +193,7 @@ export function history(): ProjectionHistoryEntry[] {
 const SERVER_INSTANCE_ID = randomUUID()
 
 export function getProjectionState(buehne: number = HAUPTBUEHNE): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   // Das Erscheinungsbild kommt immer frisch aus der Konfiguration, damit
   // Farb- und Logoänderungen sofort auf allen Anzeigen ankommen.
   return { ...state, serverInstanceId: SERVER_INSTANCE_ID, theme: getProjectionTheme() }
@@ -1114,7 +1114,7 @@ function sollPosition(video: ProjectionVideo): number {
  * nicht zu den Wahlhandlungen.
  */
 export function setVideoPlaying(buehne: number, playing: boolean): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   if (state.video.playing === playing) return state
   /* Beim Anhalten wird der erreichte Stand festgeschrieben — sonst liefe die
@@ -1123,7 +1123,7 @@ export function setVideoPlaying(buehne: number, playing: boolean): ProjectionSta
 }
 
 export function seekVideo(buehne: number, seconds: number): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   if (!Number.isFinite(seconds)) return state
   const grenze = state.video.durationSeconds
@@ -1141,7 +1141,7 @@ export function seekVideo(buehne: number, seconds: number): ProjectionState {
  * dass es danach weitergeht, und nicht, dass es jetzt von vorn beginnt.
  */
 export function setVideoSchleife(buehne: number, schleife: boolean): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   if (state.video.schleife === schleife) return state
   return setzeVideo(buehne, { schleife, position: sollPosition(state.video) })
@@ -1387,7 +1387,7 @@ function pruefeUntertitelWache(): void {
 }
 
 export function setVideoMuted(buehne: number, muted: boolean): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   if (state.video.muted === muted) return state
   return setzeVideo(buehne, { muted, position: sollPosition(state.video) })
@@ -1400,7 +1400,7 @@ export function setVideoMuted(buehne: number, muted: boolean): ProjectionState {
  * gleichgültig und wäre eine Angabe über Anwesende, die niemand braucht.
  */
 export function reportVideoReady(buehne: number): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   return setzeVideo(buehne, {
     readyCount: state.video.readyCount + 1,
@@ -1415,7 +1415,7 @@ export function reportVideoReady(buehne: number): ProjectionState {
  * Videodecoder nachzubauen.
  */
 export function reportVideoDuration(buehne: number, seconds: number): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video) return state
   if (!Number.isFinite(seconds) || seconds <= 0) return state
   const gerundet = Math.round(seconds * 100) / 100
@@ -1437,7 +1437,7 @@ export function reportVideoDuration(buehne: number, seconds: number): Projection
  * selbst aus und springen zurück.
  */
 export function videoEnded(buehne: number): ProjectionState {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (state.mode !== 'video' || !state.video || !state.video.playing) return state
   if (state.video.schleife) return setzeVideo(buehne, { playing: true, position: 0 })
   return setzeVideo(buehne, {
@@ -1541,7 +1541,7 @@ export function setLocked(buehne: number, locked: boolean): ProjectionState {
 
 /** Kandidatenliste der aktuellen Beamerseite (für Renderer und Netzwerkansicht). */
 export function currentPageCandidates(buehne: number = HAUPTBUEHNE): ProjectionCandidate[] {
-  let state = buehneVon(buehne)
+  const state = buehneVon(buehne)
   if (!state.round) return []
   return paginateCandidates(state.round.candidates, state.candidatePage)
 }
