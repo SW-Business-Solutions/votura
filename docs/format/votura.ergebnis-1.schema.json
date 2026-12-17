@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "votura.ergebnis/1",
+  "title": "Ergebnisdatei",
+  "description": "Was eine Versammlung ergeben hat: Anwesenheit (ja/nein), Nachmeldungen, Stand der Tagesordnung, bestätigte Ergebnisse als Summen und Beschlüsse. Enthält nie Stimmzettel, Berechtigungen, Ausgaben oder Zeitpunkte genauer als die Minute.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "bezugPaketId",
+    "versammlung",
+    "teilnehmer",
+    "nachgemeldet",
+    "tagesordnung",
+    "wahlgaenge",
+    "antraege",
+    "nichtVerarbeitet"
+  ],
+  "properties": {
+    "format": {
+      "const": "votura.ergebnis"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.\\d{1,4}$"
+    },
+    "bezugPaketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "versammlung": {
+      "type": "object",
+      "required": [
+        "ref",
+        "status"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "offen",
+            "abgeschlossen"
+          ]
+        },
+        "abgeschlossenAm": {
+          "type": "string",
+          "description": "Zeitpunkt in UTC, auf die Minute gerundet.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00(\\.000)?Z$"
+        }
+      }
+    },
+    "teilnehmer": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "anwesend",
+          "stimmberechtigt",
+          "gewicht",
+          "gesperrt"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "anwesend": {
+            "type": "boolean"
+          },
+          "stimmberechtigt": {
+            "type": "boolean"
+          },
+          "gewicht": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gesperrt": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxItems": 20000
+    },
+    "nachgemeldet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "nachname",
+          "vorname",
+          "gewicht",
+          "stimmberechtigt",
+          "anwesend"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^votura:[0-9a-f-]{36}$"
+          },
+          "nummer": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "nachname": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "vorname": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "gewicht": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stimmberechtigt": {
+            "type": "boolean"
+          },
+          "anwesend": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxItems": 20000
+    },
+    "tagesordnung": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "titel",
+          "erledigt"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "nummer": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "titel": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "erledigt": {
+            "type": "boolean"
+          },
+          "wahlgangRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "maxItems": 1000
+    },
+    "wahlgaenge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "titel",
+          "zweck",
+          "verfahren",
+          "status",
+          "bewerberVorOrt"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "titel": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "zweck": {
+            "type": "string",
+            "enum": [
+              "chairperson",
+              "deputy_chairperson",
+              "treasurer",
+              "secretary",
+              "board_member",
+              "auditor",
+              "delegate",
+              "substitute_delegate",
+              "direct_candidate",
+              "list_candidate",
+              "motion",
+              "custom"
+            ]
+          },
+          "verfahren": {
+            "type": "string",
+            "enum": [
+              "single_candidate",
+              "single_multiple_candidates",
+              "runoff",
+              "connected_single_election",
+              "group_preprinted",
+              "group_blank",
+              "acceptance_single",
+              "acceptance_group",
+              "two_stage_stage_1",
+              "two_stage_stage_2_single",
+              "two_stage_stage_2_block",
+              "yes_no_abstain",
+              "single_choice_motion",
+              "multiple_choice_motion",
+              "alternative_choice",
+              "open_vote"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "anwesenheit": {
+            "type": "object",
+            "required": [
+              "anwesend",
+              "stimmberechtigt",
+              "gewichtSumme"
+            ],
+            "properties": {
+              "anwesend": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stimmberechtigt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gewichtSumme": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "bewerberVorOrt": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "anzeigename"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^votura:[0-9a-f-]{36}$"
+                },
+                "anzeigename": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "maxItems": 500
+          },
+          "ergebnis": {
+            "type": "object",
+            "required": [
+              "festgestelltAm",
+              "abgegeben",
+              "gueltig",
+              "ungueltig",
+              "gewaehlt",
+              "rangfolge"
+            ],
+            "properties": {
+              "festgestelltAm": {
+                "type": "string",
+                "description": "Zeitpunkt in UTC, auf die Minute gerundet.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00(\\.000)?Z$"
+              },
+              "abgegeben": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gueltig": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ungueltig": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "enthaltungen": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "entscheidung": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "gewaehlt": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "maxItems": 500
+              },
+              "rangfolge": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "maxItems": 500
+              },
+              "losentscheid": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "feststellung": {
+                "type": "string",
+                "maxLength": 5000
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 500
+    },
+    "antraege": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "nummer",
+          "titel",
+          "status"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "nummer": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "titel": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "wahlgangRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "maxItems": 2000
+    },
+    "nichtVerarbeitet": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "maxItems": 500
+    }
+  }
+}
