@@ -17,6 +17,7 @@ export default defineConfig({
      * Aufforderung: `npm run lastprobe`.
      */
     exclude: ['tests/lastprobe.test.ts', '**/node_modules/**'],
-    globals: false
+    globals: false,
+    setupFiles: ['tests/ohne-netz.setup.ts']
   }
 })

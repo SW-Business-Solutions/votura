@@ -1,0 +1,27 @@
+# Wöchentliche Aktualisierungen für npm-Pakete und GitHub Actions.
+# Kleine Sprünge kommen gebündelt, große Sprünge einzeln — sie brauchen
+# eine eigene Prüfung (Electron, Vite, Vitest, TypeScript, electron-vite).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      kleine-aktualisierungen:
+        update-types: [minor, patch]
+    ignore:
+      # Neue Electron-Hauptfassungen kommen über eine eigene, geplante Umstellung.
+      - dependency-name: electron
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']

@@ -20,6 +20,7 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/lastprobe.test.ts'],
     globals: false,
+    setupFiles: ['tests/ohne-netz.setup.ts'],
     /* Eine Versammlung nach der anderen: Zwei Lastproben gleichzeitig würden
        sich gegenseitig messen. */
     fileParallelism: false,

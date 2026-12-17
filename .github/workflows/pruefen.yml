@@ -1,0 +1,85 @@
+# Prüfstrecke für jeden Push auf main und jeden Pull Request:
+# Typprüfung, Lint, Tests und Bau unter Linux und Windows, dazu unter Linux
+# ein Starttest des gebauten Programms ohne Netz.
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Prüfen (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Typprüfung
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # Die Tests brechen jede Verbindung nach draußen ab (tests/ohne-netz.setup.ts).
+      - name: Tests
+        run: npm test
+
+      - name: Bau
+        run: npm run build
+
+      # Das Electron-Programm wird beim ersten Aufruf geladen — also jetzt,
+      # solange es noch Netz gibt.
+      - name: Electron bereitlegen
+        if: runner.os == 'Linux'
+        run: node -e "require('electron')"
+
+      # Eigener Netz-Namensraum nur mit Loopback: Das Programm sieht kein Netz.
+      - name: Starttest ohne Netz
+        if: runner.os == 'Linux'
+        run: |
+          sudo unshare --net -- sh -c '
+            ip link set lo up &&
+            exec setpriv --reuid="$1" --regid="$2" --init-groups \
+              env HOME="$3" PATH="$4" xvfb-run -a node tools/offline-start.mjs -- --no-sandbox
+          ' _ "$(id -u)" "$(id -g)" "$HOME" "$PATH"
+
+  abhaengigkeiten:
+    name: Sicherheitsmeldungen der Abhängigkeiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Kritische Meldungen halten an; alles darunter steht im Protokoll.
+      - name: npm audit
+        run: |
+          npm audit || true
+          npm audit --audit-level=critical
