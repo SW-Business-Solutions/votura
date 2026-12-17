@@ -48,6 +48,19 @@ jobs:
       - name: Tests
         run: npm test
 
+      # Votura läuft vollständig ohne Zusatz (ADR-0010): Die Liste eingebauter
+      # Zusätze ist leer, Austausch und Grenze der Zusatz-Schnittstelle werden
+      # geprüft — unter Linux in einem Netz-Namensraum ohne Verbindung nach
+      # draußen.
+      - name: Ohne Zusatz und ohne Netz
+        if: runner.os == 'Linux'
+        run: |
+          sudo unshare --net -- sh -c '
+            ip link set lo up &&
+            exec setpriv --reuid="$1" --regid="$2" --init-groups \
+              env HOME="$3" PATH="$4" npx vitest run tests/austausch.test.ts tests/austausch-huelle.test.ts tests/austausch-format.test.ts tests/zusatz.test.ts
+          ' _ "$(id -u)" "$(id -g)" "$HOME" "$PATH"
+
       - name: Bau
         run: npm run build
 

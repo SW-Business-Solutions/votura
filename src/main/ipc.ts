@@ -100,6 +100,7 @@ import {
   updateEvent
 } from './services/events'
 import { preflight, recoveryState } from './services/preflight'
+import { nachAufruf, zusatzPruefpunkte } from './zusatz/zusaetze'
 import {
   abortBatch,
   acknowledgeBatch,
@@ -492,7 +493,7 @@ const api: Api = {
     appendAudit({ action: 'system.printers_saved', newValue: { anzahl: saved.length } })
     return saved
   },
-  'system.preflight': async () => preflight(),
+  'system.preflight': async () => [...(await preflight()), ...zusatzPruefpunkte()],
   'system.recoveryState': async () => recoveryState(),
   'system.acknowledgeBatch': async (input) =>
     acknowledgeBatch(input.batchId, input.confirmedCopies, input.note),
@@ -1298,7 +1299,10 @@ export async function callApi(method: string, args: unknown[]): Promise<unknown>
     ? (api[method as ApiMethod] as (...params: unknown[]) => Promise<unknown>)
     : undefined
   if (!handler) throw new Error(`Unbekannte Funktion "${method}".`)
-  return handler(...(args ?? []))
+  const ergebnis = await handler(...(args ?? []))
+  /* Zusätze erfahren Erlaubtes aus dem Ereigniskatalog — nie mehr. */
+  nachAufruf(method, ergebnis)
+  return ergebnis
 }
 
 export function registerIpc(): void {

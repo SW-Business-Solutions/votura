@@ -31,6 +31,7 @@ import {
   setWahlDispatcher
 } from './network-projection'
 import { wahlBruecke } from './wahl-bruecke'
+import { zusaetzeBeenden, zusaetzeStarten } from './zusatz/zusaetze'
 import { appPaths } from './paths'
 import { getPresentation, presentationFileFor } from './services/presentations'
 import { getVideo, videoFileFor } from './services/videos'
@@ -447,6 +448,9 @@ async function bootstrap(): Promise<void> {
      Anmeldung herein und darf deshalb nicht an `callApi`. */
   setWahlDispatcher(wahlBruecke)
   watchDisplays()
+  /* Zusätze zuletzt: Sie sehen nur die Kern-API, und die steht jetzt. Ohne
+     Zusatz geschieht hier nichts. */
+  zusaetzeStarten()
 
   onPrintProgress((progress) => sendToOperator(IPC.printProgress, progress))
   onProjectionChanged((buehne, state) => {
@@ -601,6 +605,7 @@ app.on('will-quit', async (event) => {
   await stoppeSuchruf()
   await stoppeDns()
   await stoppeDhcp()
+  await zusaetzeBeenden()
   closeDatabase()
   logger.info(`Netzwerkstatus beim Beenden: ${JSON.stringify(networkStatus())}`)
   app.exit(0)

@@ -6,6 +6,8 @@
  * - Produktivdaten werden nie gelöscht, nur mit Status versehen (§57).
  * - Das Audit-Log ist append-only und per Hash-Chain verkettet (§60).
  */
+import { MIGRATION_AUSTAUSCH } from './migration-austausch'
+
 export const MIGRATIONS: { version: number; sql: string }[] = [
   {
     version: 1,
@@ -639,6 +641,11 @@ ALTER TABLE motions ADD COLUMN previous_body TEXT;
 `
   }
 ]
+
+/* Migrationen einzelner Bereiche stehen in eigenen Dateien und werden hier
+   eingereiht. Über die Reihenfolge entscheidet allein die Nummer. */
+MIGRATIONS.push(MIGRATION_AUSTAUSCH)
+MIGRATIONS.sort((a, b) => a.version - b.version)
 
 /**
  * Höchste Schemaversion, die diese Programmfassung versteht.
