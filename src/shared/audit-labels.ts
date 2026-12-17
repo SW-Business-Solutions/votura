@@ -138,6 +138,14 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'remote.session_ended': 'Fernzugriff beendet',
   'remote.session_expired': 'Fernzugriff abgelaufen',
 
+  /* ------------------------------------------------------------ Austausch */
+  'exchange.imported': 'Versammlungsdatei eingelesen',
+  'exchange.exported': 'Ergebnisdatei erzeugt',
+  'exchange.publisher_added': 'Herausgeber als vertraut eingetragen',
+  'exchange.publisher_revoked': 'Vertrauen in Herausgeber zurückgenommen',
+  'exchange.device_key_created': 'Rechner für Versammlung angemeldet',
+  'exchange.device_key_destroyed': 'Geräteschlüssel vernichtet',
+
   /* -------------------------------------------------------------- System */
   'system.first_admin_created': 'Erstes Verwaltungskonto angelegt',
   'system.config_saved': 'Einstellungen gespeichert',
